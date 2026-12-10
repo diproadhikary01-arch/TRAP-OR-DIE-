@@ -23,13 +23,32 @@ jobs:
         run: |
           npm init -y
           npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
-          npx cap init "TRAP OF DIE" com.trapofdie.game --web-dir www
+          npx cap init "TRAP OR DIE" com.trapofdie.game --web-dir www
           npx cap add android
           npx cap sync android
       - name: Landscape and fullscreen
         run: |
           sed -i 's#<activity#<activity android:screenOrientation="sensorLandscape"#' android/app/src/main/AndroidManifest.xml
-          sed -i 's#<item name="windowNoTitle">true</item>#<item name="windowNoTitle">true</item><item name="android:windowFullscreen">true</item>#' android/app/src/main/res/values/styles.xml
+          sed -i 's#<item name="windowNoTitle">true</item>#<item name="windowNoTitle">true</item><item name="android:windowFullscreen">true</item><item name="android:windowLayoutInDisplayCutoutMode">shortEdges</item><item name="android:windowBackground">@android:color/black</item><item name="android:navigationBarColor">@android:color/black</item>#' android/app/src/main/res/values/styles.xml
+          cat > android/app/src/main/java/com/trapofdie/game/MainActivity.java <<'EOF'
+          package com.trapofdie.game;
+          import androidx.core.view.WindowCompat;
+          import androidx.core.view.WindowInsetsCompat;
+          import androidx.core.view.WindowInsetsControllerCompat;
+          import com.getcapacitor.BridgeActivity;
+          public class MainActivity extends BridgeActivity {
+            @Override
+            public void onWindowFocusChanged(boolean hasFocus) {
+              super.onWindowFocusChanged(hasFocus);
+              if (hasFocus) {
+                WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
+                WindowInsetsControllerCompat c = WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView());
+                c.hide(WindowInsetsCompat.Type.systemBars());
+                c.setSystemBarsBehavior(WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+              }
+            }
+          }
+          EOF
       - name: Set app icon
         run: |
           for d in mdpi hdpi xhdpi xxhdpi xxxhdpi; do
@@ -44,5 +63,5 @@ jobs:
           ./gradlew assembleDebug
       - uses: actions/upload-artifact@v4
         with:
-          name: TRAP-OF-DIE-apk
+          name: TRAP-OR-DIE-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
