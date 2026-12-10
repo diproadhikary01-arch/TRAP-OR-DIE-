@@ -1,8 +1,10 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>TRAP OF DIE</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#07060c">
+<meta name="theme-color" content="#000000">
 <style>
 :root{box-sizing:border-box;color-scheme:dark}
 html,body{margin:0;height:100%;background:#07060c;color:#f4f4f8;font-family:system-ui,-apple-system,Segoe UI,sans-serif}
@@ -119,4 +121,6 @@ function draw(){
 let last=0,acc=0;
 function loop(t){acc+=Math.min(t-last,100);last=t;while(acc>=16.67){step();acc-=16.67}draw();requestAnimationFrame(loop)}
 load();requestAnimationFrame(loop);
-</script></body></html>
+</script>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js')</script>
+</body></html>
