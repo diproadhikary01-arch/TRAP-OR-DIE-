@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<title>TRAP OF DIE</title>
+<title>TRAP OR DIE</title>
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
@@ -37,7 +37,7 @@ button:active{background:rgba(110,243,255,.3)}
 <span class="pill" id="snd">SOUND ON</span>
 <div class="pad" id="padL"><button data-k="l">&#9664;</button><button data-k="r">&#9654;</button></div>
 <div class="pad" id="padR"><button class="jump" data-k="j">JUMP</button></div>
-<div id="rot">ROTATE YOUR PHONE<span>TRAP OF DIE plays in landscape</span></div>
+<div id="rot">ROTATE YOUR PHONE<span>TRAP OR DIE plays in landscape</span></div>
 <script>
 const cv=document.getElementById('c'),g=cv.getContext('2d'),W=800,H=450,GY=400;
 const keys={},touch={l:0,r:0,j:0};
@@ -132,7 +132,7 @@ function drawSplash(){
  if(t<130){const q=Math.max(0,Math.min(1,(rx-300)/170));chr(rx,330-39-Math.sin(q*Math.PI)*95,1.5,1)}
  if(t>=128&&t<150){g.fillStyle='rgba(255,255,255,'+(1-(t-128)/22)+')';g.fillRect(0,0,W,H)}
  if(t>=140){
-  const T='TRAP OF DIE',n=Math.min(T.length,Math.floor((t-140)/3.5)+1);
+  const T='TRAP OR DIE',n=Math.min(T.length,Math.floor((t-140)/3.5)+1);
   if(n>sn){sn=n;beep(260+n*45,.07,'square',.03)}
   g.font='bold 76px system-ui,sans-serif';g.textAlign='left';
   const w=g.measureText(T).width,x0=W/2-w/2,s=T.substring(0,n),jit=n<T.length?4:0;
