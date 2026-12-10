@@ -8,8 +8,9 @@
 <style>
 :root{box-sizing:border-box;color-scheme:dark}
 html,body{margin:0;height:100%;overflow:hidden;background:linear-gradient(#1c1636,#0a0912) fixed;color:#f4f4f8;font-family:system-ui,-apple-system,Segoe UI,sans-serif;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
-#stage{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
-canvas{width:min(100vw,calc(100vh*16/9));width:min(100vw,calc(100dvh*16/9));height:auto;aspect-ratio:16/9;display:block;touch-action:none}
+#stage{position:fixed;inset:0;box-sizing:border-box;display:flex;align-items:center;justify-content:center}
+body[data-s="1"] #stage{padding:0 calc(112px + env(safe-area-inset-right,0px)) 0 calc(158px + env(safe-area-inset-left,0px))}
+canvas{width:min(100%,calc(100vh*16/9));width:min(100%,calc(100dvh*16/9));height:auto;aspect-ratio:16/9;display:block;touch-action:none}
 #top,#menu,#snd,.pad{display:none}
 #top{position:fixed;top:max(8px,env(safe-area-inset-top));left:0;right:0;flex-direction:column;align-items:center;gap:6px;pointer-events:none}
 #hud{display:flex;gap:8px}
@@ -20,19 +21,18 @@ canvas{width:min(100vw,calc(100vh*16/9));width:min(100vw,calc(100dvh*16/9));heig
 body[data-s="1"] #top{display:flex}
 body[data-s="1"] #menu,body[data-s="1"] #snd,body[data-s="3"] #snd{display:block}
 body[data-s="1"] .pad{display:flex}
-#hint{font-size:12px;color:#9b95bd;font-style:italic;text-shadow:0 1px 4px #000}
-.pad{position:fixed;bottom:max(14px,env(safe-area-inset-bottom));gap:12px}
-#padL{left:max(18px,env(safe-area-inset-left))}
-#padR{right:max(18px,env(safe-area-inset-right))}
-button{width:84px;height:84px;font-size:26px;border-radius:50%;border:2px solid rgba(110,243,255,.55);background:rgba(21,18,31,.55);color:#6ef3ff;font-weight:700;touch-action:none;-webkit-tap-highlight-color:transparent}
-button.jump{width:110px;font-size:16px;letter-spacing:2px;border-radius:42px}
+.pad{position:fixed;bottom:max(14px,env(safe-area-inset-bottom));gap:10px}
+#padL{left:max(14px,env(safe-area-inset-left))}
+#padR{right:max(14px,env(safe-area-inset-right))}
+button{width:62px;height:62px;font-size:22px;border-radius:50%;border:2px solid rgba(110,243,255,.55);background:rgba(21,18,31,.55);color:#6ef3ff;font-weight:700;touch-action:none;-webkit-tap-highlight-color:transparent}
+button.jump{width:92px;font-size:14px;letter-spacing:2px;border-radius:32px}
 button:active{background:rgba(110,243,255,.3)}
 #rot{display:none;position:fixed;inset:0;background:#07060c;z-index:9;align-items:center;justify-content:center;text-align:center;flex-direction:column;gap:12px;color:#ff3d5a;font-size:22px;font-weight:700;letter-spacing:3px}
 #rot span{color:#9b95bd;font-size:14px;font-weight:400;letter-spacing:1px}
 @media (orientation:portrait){#rot{display:flex}}
 </style></head><body data-s="0">
 <div id="stage"><canvas id="c" width="800" height="450"></canvas></div>
-<div id="top"><div id="hud"><span class="pill" id="lv"></span><span class="pill" id="dt"></span></div><div id="hint"></div></div>
+<div id="top"><div id="hud"><span class="pill" id="lv"></span><span class="pill" id="dt"></span></div></div>
 <span class="pill" id="menu">&#9664; MENU</span>
 <span class="pill" id="snd">SOUND ON</span>
 <div class="pad" id="padL"><button data-k="l">&#9664;</button><button data-k="r">&#9654;</button></div>
@@ -63,22 +63,22 @@ cv.addEventListener('pointerdown',e=>{
 });
 const S=(x,y,w,h,o)=>Object.assign({x,y,w,h},o);
 const LV=[
- {hint:'Looks easy, right?',build:F=>({
+ {build:F=>({
   solids:[S(0,GY,330,50),S(330,GY,70,50,{id:'hole'}),S(400,GY,400,50)],
   spikes:[S(640,GY-16,48,16,{off:1})],
   door:S(730,GY-40,28,40),
   traps:[{w:p=>p.x>240,d:L=>{L.solids=L.solids.filter(s=>s.id!='hole')}},{w:p=>p.x>590,d:L=>{L.spikes[0].off=0}}]})},
- {hint:'Where did the door go?',build:F=>({
+ {build:F=>({
   solids:[S(0,GY,800,50)],spikes:[],
   door:S(730,GY-40,28,40),
   traps:[{w:p=>p.x>560,d:L=>{L.door.x=20}},{w:(p,L)=>p.x<200&&L.traps[0].done,d:L=>{L.door.x=730}}]})},
- {hint:'Not every door is real...',build:F=>({
+ {build:F=>({
   solids:[S(0,GY,800,50)],
   spikes:[S(336,0,32,32,{fall:1}),S(516,0,32,32,{fall:1})],
   door:F.real?S(730,GY-40,28,40):null,
   fake:S(620,GY-40,28,40),
   traps:[{w:p=>p.x>240,d:L=>{L.spikes[0].go=1}},{w:p=>p.x>420,d:L=>{L.spikes[1].go=1}}]})},
- {hint:"Don't trust the ground.",build:F=>({
+ {build:F=>({
   solids:[S(0,GY,120,50),S(190,340,80,16,{c:1}),S(320,300,80,16,{c:1}),S(450,340,80,16,{c:1}),S(580,300,80,16,{c:1}),S(700,GY,100,50)],
   spikes:[],door:S(745,GY-40,28,40),traps:[]})}
 ];
@@ -89,7 +89,7 @@ function toMap(){state=3;setS()}
 function play(i){li=i;F={};state=1;load();setS();beep(520,.12,'triangle')}
 function load(){L=LV[li].build(F);L.traps.forEach(t=>t.done=0);L.spikes.forEach(s=>s.vy=0);
  p={x:30,y:GY-26,w:18,h:26,vx:0,vy:0,g:null};dead=0;hud()}
-function hud(){lv.textContent='LEVEL '+(li+1)+' / '+LV.length;dt.textContent='DEATHS '+save.d;hint.textContent=LV[li].hint}
+function hud(){lv.textContent='LEVEL '+(li+1)+' / '+LV.length;dt.textContent='DEATHS '+save.d}
 const hit=(a,b)=>a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y;
 function die(){if(dead)return;dead=40;save.d++;persist();shake=12;hud();beep(110,.35,'sawtooth',.06);
  for(let i=0;i<28;i++)parts.push({x:p.x+9,y:p.y+13,vx:(Math.random()-.5)*8,vy:-Math.random()*7,l:40+Math.random()*20})}
