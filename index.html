@@ -3,34 +3,38 @@
 <title>TRAP OF DIE</title>
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="theme-color" content="#000000">
 <style>
 :root{box-sizing:border-box;color-scheme:dark}
-html,body{margin:0;height:100%;background:#07060c;color:#f4f4f8;font-family:system-ui,-apple-system,Segoe UI,sans-serif}
-main{max-width:880px;margin:0 auto;padding:max(12px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom));user-select:none;-webkit-user-select:none}
-h1{margin:4px 0 10px;text-align:center;font-size:28px;letter-spacing:6px;color:#ff3d5a;text-shadow:0 0 18px rgba(255,61,90,.7)}
-#hud{display:flex;gap:8px;justify-content:center;margin-bottom:10px}
-.pill{padding:7px 14px;border-radius:999px;background:#15121f;border:1px solid #2a2440;font-size:13px;font-weight:700;letter-spacing:1px;color:#cfcbe6}
-#snd{cursor:pointer;color:#6ef3ff}
-canvas{width:100%;height:auto;display:block;border-radius:18px;border:1px solid #2a2440;box-shadow:0 10px 50px rgba(255,61,90,.15);touch-action:none}
-#hint{text-align:center;margin:12px 0;min-height:1.4em;color:#9b95bd;font-style:italic}
-.pad{display:flex;justify-content:space-between;gap:10px}
-.pad div{display:flex;gap:10px}
-button{font-size:22px;padding:18px 28px;border-radius:18px;border:1px solid #3a3260;background:#15121f;color:#6ef3ff;font-weight:700;touch-action:none;-webkit-tap-highlight-color:transparent}
-button:active{background:#2a2440}
+html,body{margin:0;height:100%;overflow:hidden;background:#000;color:#f4f4f8;font-family:system-ui,-apple-system,Segoe UI,sans-serif;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#stage{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+canvas{width:min(100vw,calc(100vh*16/9));width:min(100vw,calc(100dvh*16/9));height:auto;aspect-ratio:16/9;display:block;touch-action:none}
+#top{position:fixed;top:max(8px,env(safe-area-inset-top));left:0;right:0;display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none}
+#hud{display:flex;gap:8px;pointer-events:auto}
+.pill{padding:5px 12px;border-radius:999px;background:rgba(21,18,31,.75);border:1px solid #2a2440;font-size:12px;font-weight:700;letter-spacing:1px;color:#cfcbe6}
+#snd{color:#6ef3ff;cursor:pointer}
+#hint{font-size:12px;color:#9b95bd;font-style:italic;text-shadow:0 1px 4px #000}
+.pad{position:fixed;bottom:max(14px,env(safe-area-inset-bottom));display:flex;gap:12px}
+#padL{left:max(18px,env(safe-area-inset-left))}
+#padR{right:max(18px,env(safe-area-inset-right))}
+button{width:84px;height:84px;font-size:26px;border-radius:50%;border:2px solid rgba(110,243,255,.55);background:rgba(21,18,31,.55);color:#6ef3ff;font-weight:700;touch-action:none;-webkit-tap-highlight-color:transparent}
+button.jump{width:110px;font-size:16px;letter-spacing:2px;border-radius:42px}
+button:active{background:rgba(110,243,255,.3)}
+#rot{display:none;position:fixed;inset:0;background:#07060c;z-index:9;align-items:center;justify-content:center;text-align:center;flex-direction:column;gap:12px;color:#ff3d5a;font-size:22px;font-weight:700;letter-spacing:3px}
+#rot span{color:#9b95bd;font-size:14px;font-weight:400;letter-spacing:1px}
+@media (orientation:portrait){#rot{display:flex}}
 </style></head><body>
-<main>
-<h1>TRAP OF DIE</h1>
-<div id="hud"><span class="pill" id="lv"></span><span class="pill" id="dt"></span><span class="pill" id="snd">SOUND ON</span></div>
-<canvas id="c" width="800" height="450"></canvas>
-<div id="hint"></div>
-<div class="pad"><div><button data-k="l">&#9664;</button><button data-k="r">&#9654;</button></div><button data-k="j">JUMP</button></div>
-</main>
+<div id="stage"><canvas id="c" width="800" height="450"></canvas></div>
+<div id="top"><div id="hud"><span class="pill" id="lv"></span><span class="pill" id="dt"></span><span class="pill" id="snd">SOUND ON</span></div><div id="hint"></div></div>
+<div class="pad" id="padL"><button data-k="l">&#9664;</button><button data-k="r">&#9654;</button></div>
+<div class="pad" id="padR"><button class="jump" data-k="j">JUMP</button></div>
+<div id="rot">ROTATE YOUR PHONE<span>TRAP OF DIE plays in landscape</span></div>
 <script>
 const cv=document.getElementById('c'),g=cv.getContext('2d'),W=800,H=450,GY=400;
 const keys={},touch={l:0,r:0,j:0};
 let ac,muted=0;
+document.addEventListener('contextmenu',e=>e.preventDefault());
 function beep(f,d,t,v){if(muted)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),a=ac.createGain();o.type=t||'square';o.frequency.value=f;a.gain.value=v||.04;o.connect(a);a.connect(ac.destination);o.start();a.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.stop(ac.currentTime+d)}catch(e){}}
 snd.addEventListener('click',()=>{muted=!muted;snd.textContent=muted?'SOUND OFF':'SOUND ON'});
 addEventListener('keydown',e=>{keys[e.code]=1;if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();
